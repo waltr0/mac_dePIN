@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "depin-popw-forgery"
+version = "0.1.0"
+description = "Containment-first reference verifiers and (later) forgery-measurement harness for a cross-category study of software-only proof-of-physical-work forgery in DePIN networks. Research artifact; not a spoofing tool."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Sumit Sunil Khurpade" }]
+keywords = ["depin", "security", "proof-of-physical-work", "measurement", "research"]
+dependencies = ["cryptography>=41.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "mypy>=1.8", "ruff>=0.3"]
+
+[project.scripts]
+depin-popw-selftest = "depin_popw.cli:main"
+depin-popw-measure = "depin_popw.harness:main"
+
+[tool.setuptools.packages.find]
+include = ["depin_popw*"]
+
+[tool.setuptools.package-data]
+depin_popw = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
