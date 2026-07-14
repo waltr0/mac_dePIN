@@ -9,9 +9,10 @@ signature field itself.
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from enum import Enum
+
+from .serialization import canonical_json
 
 __all__ = ["Attestation", "DeviceRegistration", "SensorReading"]
 
@@ -23,7 +24,7 @@ class Attestation(Enum):
     HARDWARE_ATTESTED = "hardware"  # key bound to a secure element / TEE
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceRegistration:
     """A device's on-network identity and fixed deployment facts."""
 
@@ -34,7 +35,7 @@ class DeviceRegistration:
     attestation: Attestation
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SensorReading:
     """A single signed environmental reading submitted by a device."""
 
@@ -55,15 +56,16 @@ class SensorReading:
         Excludes ``signature_hex``. Sorted keys + compact separators guarantee the
         same bytes are produced for signing and for verification.
         """
-        payload = {
-            "device_id": self.device_id,
-            "timestamp": self.timestamp,
-            "lat": self.lat,
-            "lon": self.lon,
-            "temperature_c": self.temperature_c,
-            "humidity_pct": self.humidity_pct,
-            "pressure_hpa": self.pressure_hpa,
-            "dew_point_c": self.dew_point_c,
-            "nonce": self.nonce,
-        }
-        return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return canonical_json(
+            {
+                "device_id": self.device_id,
+                "timestamp": self.timestamp,
+                "lat": self.lat,
+                "lon": self.lon,
+                "temperature_c": self.temperature_c,
+                "humidity_pct": self.humidity_pct,
+                "pressure_hpa": self.pressure_hpa,
+                "dew_point_c": self.dew_point_c,
+                "nonce": self.nonce,
+            }
+        )

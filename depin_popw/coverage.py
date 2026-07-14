@@ -30,7 +30,8 @@ from dataclasses import dataclass
 from . import crypto
 from .geo import haversine_km
 from .proofs import Attestation, DeviceRegistration
-from .verdict import CheckResult, Decision, Severity, Verdict
+from .serialization import canonical_json
+from .verdict import CheckResult, Severity, Verdict, aggregate_decision
 
 __all__ = [
     "BeaconReport",
@@ -59,7 +60,7 @@ def helium_snr_ceiling_db(distance_km: float) -> float:
     return 16.204 * math.exp(-0.086 * distance_km) - 2.0
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class BeaconReport:
     """A beaconing hotspot's transmit claim."""
 
@@ -71,19 +72,18 @@ class BeaconReport:
     signature_hex: str
 
     def signed_payload(self) -> bytes:
-        import json
+        return canonical_json(
+            {
+                "beacon_id": self.beacon_id,
+                "transmitter_id": self.transmitter_id,
+                "tx_power_dbm": self.tx_power_dbm,
+                "frequency_mhz": self.frequency_mhz,
+                "timestamp": self.timestamp,
+            }
+        )
 
-        payload = {
-            "beacon_id": self.beacon_id,
-            "transmitter_id": self.transmitter_id,
-            "tx_power_dbm": self.tx_power_dbm,
-            "frequency_mhz": self.frequency_mhz,
-            "timestamp": self.timestamp,
-        }
-        return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class WitnessReport:
     """A witness hotspot's observation of a beacon."""
 
@@ -95,16 +95,15 @@ class WitnessReport:
     signature_hex: str
 
     def signed_payload(self) -> bytes:
-        import json
-
-        payload = {
-            "beacon_id": self.beacon_id,
-            "witness_id": self.witness_id,
-            "rssi_dbm": self.rssi_dbm,
-            "snr_db": self.snr_db,
-            "timestamp": self.timestamp,
-        }
-        return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return canonical_json(
+            {
+                "beacon_id": self.beacon_id,
+                "witness_id": self.witness_id,
+                "rssi_dbm": self.rssi_dbm,
+                "snr_db": self.snr_db,
+                "timestamp": self.timestamp,
+            }
+        )
 
 
 @dataclass(frozen=True)
@@ -131,7 +130,7 @@ class CoverageConfig:
     max_clock_skew_s: float = 120.0
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _WitnessAnalysis:
     index: int
     witness_id: str
@@ -180,7 +179,7 @@ class ProofOfCoverageVerifier:
             self._check_replay(beacon, ordered, seen_beacon_ids),
             self._check_placement(transmitter, ordered),
         ]
-        return Verdict(self._decide(results), tuple(results))
+        return Verdict(aggregate_decision(results), tuple(results))
 
     # -- per-witness analysis -------------------------------------------------
 
@@ -401,12 +400,3 @@ class ProofOfCoverageVerifier:
         return CheckResult(
             "witness_placement", True, Severity.MINOR, "witnesses are well distributed"
         )
-
-    @staticmethod
-    def _decide(results: list[CheckResult]) -> Decision:
-        failed = {r.severity for r in results if not r.passed}
-        if Severity.CRITICAL in failed or Severity.MAJOR in failed:
-            return Decision.REJECT
-        if Severity.MINOR in failed:
-            return Decision.FLAG
-        return Decision.ACCEPT

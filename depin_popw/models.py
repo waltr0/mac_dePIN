@@ -43,6 +43,13 @@ from .geo import haversine_km
 from .location import GpsFix, MobileDeviceRegistration
 from .proofs import Attestation, DeviceRegistration, SensorReading
 from .sensing import magnus_dew_point
+from .synthetic import ANT_GAIN_DB as _ANT_GAIN_DB
+from .synthetic import FREQ_MHZ as _FREQ_MHZ
+from .synthetic import LAT as _LAT
+from .synthetic import LON as _LON
+from .synthetic import PERIOD_S as _PERIOD
+from .synthetic import TX_POWER_DBM as _TX_POWER_DBM
+from .synthetic import deterministic_noise, quantize_temperature_c
 
 __all__ = [
     "naive_sensing",
@@ -55,10 +62,6 @@ __all__ = [
     "physics_aware_location",
 ]
 
-_PERIOD = 60.0
-_LAT, _LON = 47.6062, -122.3321
-_TX_POWER_DBM, _FREQ_MHZ, _ANT_GAIN_DB = 27.0, 915.0, 6.0
-
 SensingFleet = list[tuple[DeviceRegistration, list[SensorReading]]]
 CoverageProof = tuple[
     DeviceRegistration, BeaconReport, list[tuple[DeviceRegistration, WitnessReport]]
@@ -66,16 +69,10 @@ CoverageProof = tuple[
 LocationProof = tuple[MobileDeviceRegistration, list[GpsFix]]
 
 
-def _pseudo_noise(seed: int, i: int) -> float:
-    """Deterministic pseudo-noise in [-1, 1], independent across seeds."""
-    h = ((seed + 1) * 2654435761 + (i + 1) * 40503 + 12345) & 0xFFFFFFFF
-    return (h % 100000) / 100000.0 * 2.0 - 1.0
-
-
 def _seeded_noise(seed: int) -> Callable[[int], float]:
     """Independent per-device noise (different seed -> uncorrelated series)."""
     def fn(i: int) -> float:
-        return _pseudo_noise(seed, i)
+        return deterministic_noise(seed, i)
 
     return fn
 
@@ -109,9 +106,9 @@ def _sensing_batch(
         ts = i * _PERIOD + offset
         temp = 20.0 + 0.5 * math.sin(i / 3.0) + amp * noise_fn(i)
         if quantize:
-            temp = round(temp / 0.1) * 0.1
+            temp = quantize_temperature_c(temp)
         rh = 55.0 + 2.0 * math.cos(i / 4.0)
-        press = 1013.0 + amp * _pseudo_noise(zlib.crc32((reg.device_id + ":p").encode()), i)
+        press = 1013.0 + amp * deterministic_noise(zlib.crc32((reg.device_id + ":p").encode()), i)
         dew = magnus_dew_point(temp, rh)
         base = SensorReading(
             reg.device_id, ts, reg.registered_lat, reg.registered_lon,
@@ -151,7 +148,7 @@ def physics_aware_sensing(
 
 
 def _sensing_fleet(*, cloned: bool, size: int = 10, n: int = 12) -> SensingFleet:
-    fvec = [_pseudo_noise(999, i) for i in range(n)]
+    fvec = [deterministic_noise(999, i) for i in range(n)]
     fleet: SensingFleet = []
     for k in range(size):
         priv, pub = crypto.generate_keypair()

@@ -21,7 +21,6 @@ cadence and replay -> Class B; statistical -> Class F.
 """
 from __future__ import annotations
 
-import json
 import statistics
 import time
 from collections.abc import Sequence
@@ -30,7 +29,8 @@ from dataclasses import dataclass
 from . import crypto
 from .geo import haversine_km
 from .proofs import Attestation
-from .verdict import CheckResult, Decision, Severity, Verdict
+from .serialization import canonical_json
+from .verdict import CheckResult, Decision, Severity, Verdict, aggregate_decision
 
 __all__ = [
     "MobileDeviceRegistration",
@@ -40,7 +40,7 @@ __all__ = [
 ]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class MobileDeviceRegistration:
     """A mobile device's on-network identity (no fixed location)."""
 
@@ -49,7 +49,7 @@ class MobileDeviceRegistration:
     attestation: Attestation
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class GpsFix:
     """A single signed GPS fix in a trajectory."""
 
@@ -63,16 +63,17 @@ class GpsFix:
     nonce: str | None = None
 
     def signed_payload(self) -> bytes:
-        payload = {
-            "device_id": self.device_id,
-            "timestamp": self.timestamp,
-            "lat": self.lat,
-            "lon": self.lon,
-            "accuracy_m": self.accuracy_m,
-            "hdop": self.hdop,
-            "nonce": self.nonce,
-        }
-        return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return canonical_json(
+            {
+                "device_id": self.device_id,
+                "timestamp": self.timestamp,
+                "lat": self.lat,
+                "lon": self.lon,
+                "accuracy_m": self.accuracy_m,
+                "hdop": self.hdop,
+                "nonce": self.nonce,
+            }
+        )
 
 
 @dataclass(frozen=True)
@@ -129,7 +130,7 @@ class ProofOfLocationVerifier:
             self._check_replay(ordered, seen_nonces, seen_fix_keys),
             self._check_statistical(ordered),
         ]
-        return Verdict(self._decide(results), tuple(results))
+        return Verdict(aggregate_decision(results), tuple(results))
 
     # -- check families -------------------------------------------------------
 
@@ -285,12 +286,3 @@ class ProofOfLocationVerifier:
         return CheckResult(
             "statistical", True, Severity.MINOR, "reported accuracy varies naturally"
         )
-
-    @staticmethod
-    def _decide(results: list[CheckResult]) -> Decision:
-        failed = {r.severity for r in results if not r.passed}
-        if Severity.CRITICAL in failed or Severity.MAJOR in failed:
-            return Decision.REJECT
-        if Severity.MINOR in failed:
-            return Decision.FLAG
-        return Decision.ACCEPT

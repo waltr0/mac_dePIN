@@ -7,10 +7,11 @@ location) is what lets the measurement harness compare them on equal terms.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
-__all__ = ["Severity", "Decision", "CheckResult", "Verdict"]
+__all__ = ["Severity", "Decision", "CheckResult", "Verdict", "aggregate_decision"]
 
 
 class Severity(Enum):
@@ -65,3 +66,19 @@ class Verdict:
             if r.name == name:
                 return r
         raise KeyError(name)
+
+
+def aggregate_decision(results: Iterable[CheckResult]) -> Decision:
+    """Fold individual check results into one overall :class:`Decision`.
+
+    The rule is uniform across every reference verifier so the harness can
+    compare categories on equal terms: any failed CRITICAL (identity/authenticity)
+    or MAJOR (physically implausible) check forces REJECT; a failed MINOR check
+    forces FLAG; otherwise ACCEPT.
+    """
+    failed = {r.severity for r in results if not r.passed}
+    if Severity.CRITICAL in failed or Severity.MAJOR in failed:
+        return Decision.REJECT
+    if Severity.MINOR in failed:
+        return Decision.FLAG
+    return Decision.ACCEPT

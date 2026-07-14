@@ -12,8 +12,10 @@ The reference time for each proof is derived from the proof's own timestamps
 """
 from __future__ import annotations
 
+import argparse
+import json
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from . import baselines, models
 from .coverage import ProofOfCoverageVerifier
@@ -44,6 +46,7 @@ __all__ = [
     "format_defense_matrix",
     "run_economics",
     "format_economics",
+    "tables_as_dict",
     "main",
 ]
 
@@ -198,14 +201,73 @@ def format_table(outcomes: Sequence[AdversaryOutcome]) -> str:
     return "\n".join(lines)
 
 
-def main() -> None:
+def tables_as_dict(
+    outcomes: Sequence[AdversaryOutcome],
+    matrix: Sequence[DefenseMatrixRow],
+    economics: Sequence[EconomicProfile],
+) -> dict[str, list[dict[str, object]]]:
+    """The three measurement tables as plain, JSON-serializable dicts."""
+    return {
+        "forgeability": [asdict(o) for o in outcomes],
+        "countermeasures": [asdict(r) for r in matrix],
+        "economics": [asdict(p) for p in economics],
+    }
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="depin-popw-measure",
+        description=(
+            "Run the contained DePIN proof-of-physical-work forgery-measurement "
+            "battery and emit the forgeability, countermeasure, and economics "
+            "tables. Everything runs in-process against the reference verifiers; "
+            "no network is ever contacted."
+        ),
+    )
+    parser.add_argument(
+        "--table",
+        choices=("forgeability", "countermeasures", "economics", "all"),
+        default="all",
+        help="which table to emit (default: all)",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="emit machine-readable JSON instead of the aligned text tables",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Console entry point. Returns a process exit code."""
+    ns = _build_parser().parse_args(argv)
+
+    # The battery is run exactly once and reused by the economics model.
     outcomes = run_battery()
-    print("Forgeability of the reference defence:\n")
-    print(format_table(outcomes))
-    print("\n\nCountermeasure matrix (closing the open cells):\n")
-    print(format_defense_matrix(run_defense_matrix()))
-    print("\n\nAttack economics (illustrative parameters -- not real-network data):\n")
-    print(format_economics(run_economics()))
+    matrix = run_defense_matrix()
+    economics = run_economics(outcomes=outcomes)
+
+    if ns.json:
+        tables = tables_as_dict(outcomes, matrix, economics)
+        if ns.table != "all":
+            tables = {ns.table: tables[ns.table]}
+        print(json.dumps(tables, indent=2))
+        return 0
+
+    if ns.table == "all":
+        print("Forgeability of the reference defence:\n")
+        print(format_table(outcomes))
+        print("\n\nCountermeasure matrix (closing the open cells):\n")
+        print(format_defense_matrix(matrix))
+        print("\n\nAttack economics (illustrative parameters -- not real-network data):\n")
+        print(format_economics(economics))
+    elif ns.table == "forgeability":
+        print(format_table(outcomes))
+    elif ns.table == "countermeasures":
+        print(format_defense_matrix(matrix))
+    elif ns.table == "economics":
+        print(format_economics(economics))
+    return 0
 
 
 @dataclass(frozen=True)
@@ -320,12 +382,20 @@ _STRATEGY_META: dict[str, tuple[int, bool]] = {
 }
 
 
-def run_economics(params: EconomicParams | None = None) -> list[EconomicProfile]:
-    """Evaluate the economics of each measured strategy, grounded in run_battery()."""
-    outcomes = {o.name: o for o in run_battery()}
+def run_economics(
+    params: EconomicParams | None = None,
+    outcomes: Sequence[AdversaryOutcome] | None = None,
+) -> list[EconomicProfile]:
+    """Evaluate the economics of each measured strategy, grounded in run_battery().
+
+    Pass ``outcomes`` from a prior :func:`run_battery` call to reuse it; when
+    omitted the battery is run here so the function stays usable on its own.
+    """
+    battery = run_battery() if outcomes is None else outcomes
+    by_name = {o.name: o for o in battery}
     profiles: list[EconomicProfile] = []
     for name, (n_nodes, intrinsic) in _STRATEGY_META.items():
-        o = outcomes[name]
+        o = by_name[name]
         strategy = Strategy(
             name=name,
             n_nodes=n_nodes,
@@ -355,4 +425,4 @@ def format_economics(profiles: Sequence[EconomicProfile]) -> str:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

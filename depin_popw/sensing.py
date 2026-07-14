@@ -31,7 +31,7 @@ from dataclasses import dataclass
 
 from . import crypto
 from .proofs import Attestation, DeviceRegistration, SensorReading
-from .verdict import CheckResult, Decision, Severity, Verdict
+from .verdict import CheckResult, Decision, Severity, Verdict, aggregate_decision
 
 __all__ = ["SensingConfig", "EnvironmentalSensingVerifier", "magnus_dew_point"]
 
@@ -126,7 +126,7 @@ class EnvironmentalSensingVerifier:
             self._check_location(registration, ordered),
             self._check_statistical(ordered),
         ]
-        return Verdict(self._decide(results), tuple(results))
+        return Verdict(aggregate_decision(results), tuple(results))
 
     # -- individual check families -------------------------------------------
 
@@ -303,14 +303,3 @@ class EnvironmentalSensingVerifier:
                 f"readings implausibly constant (temp sd={t_sd:.4f}, pressure sd={p_sd:.4f})",
             )
         return CheckResult("statistical", True, Severity.MINOR, "readings show natural variance")
-
-    # -- aggregation ----------------------------------------------------------
-
-    @staticmethod
-    def _decide(results: list[CheckResult]) -> Decision:
-        failed = {r.severity for r in results if not r.passed}
-        if Severity.CRITICAL in failed or Severity.MAJOR in failed:
-            return Decision.REJECT
-        if Severity.MINOR in failed:
-            return Decision.FLAG
-        return Decision.ACCEPT

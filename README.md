@@ -22,20 +22,25 @@ which has adjacent prior art the paper cites).
 Requires Python 3.10+ (macOS: `brew install python` or python.org). Clone and run:
 
 ```bash
-git clone https://github.com/waltr0/depin-popw-forgery.git
-cd depin-popw-forgery
+git clone https://github.com/waltr0/mac_dePIN.git
+cd mac_dePIN
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-python -m depin_popw.cli         # self-test: per-proof + corpus verdicts
-python -m depin_popw.harness     # the three measurement tables
-pytest                           # the full test suite (88 tests)
+python -m depin_popw selftest        # per-proof + corpus self-test
+python -m depin_popw measure         # the three measurement tables
+python -m depin_popw measure --json  # ...the same tables as machine-readable JSON
+pytest                               # the full test suite (119 tests)
 ```
 
-Or, once installed, the console scripts `depin-popw-selftest` and
-`depin-popw-measure` do the same. Everything runs locally against the reference
-verifiers built into the package — **the tool never contacts any live network**
-(see `SCOPE.md` / `ETHICS.md`).
+Or, once installed, the console scripts `depin-popw` (unified),
+`depin-popw-selftest`, and `depin-popw-measure` do the same. Everything runs
+locally against the reference verifiers built into the package — **the tool
+never contacts any live network** (see `SCOPE.md` / `ETHICS.md`).
+
+`measure` accepts `--table {forgeability,countermeasures,economics,all}` and
+`--json`; `selftest` accepts `--json`. The JSON output makes the three tables
+easy to diff, archive, or assert on in CI.
 
 ## Status — v0.1.0 (adversarial QA pass complete)
 
@@ -57,10 +62,11 @@ Delivered:
   the countermeasure matrix, and the economics.
 - **Adversarial robustness** — verifiers and detectors reject or abstain (never
   crash) on hostile input; six defects found and fixed with regression tests.
-- **Determinism** throughout; **88 tests**; `mypy --strict` and `ruff` clean;
-  verified installable from a clean checkout on macOS / Linux.
+- **Determinism** throughout; **119 tests**; `mypy --strict` and `ruff` clean;
+  verified installable from a clean checkout on macOS / Linux; CI on Python
+  3.10–3.13.
 
-### Measured forgeability (`python -m depin_popw.harness`)
+### Measured forgeability (`python -m depin_popw measure`)
 
 | category | adversary | per-proof | corpus | caught / fired |
 |---|---|---|---|---|
@@ -82,7 +88,7 @@ barriers — physical dispersion for coverage, hardware heterogeneity for fleets
 are matters of **cost, not cryptography**. Physicality confers no security by
 itself.
 
-### Closing the open cells (`python -m depin_popw.harness`)
+### Closing the open cells (`python -m depin_popw measure`)
 
 Each cell left open above is closed by adding an *anchor the forger does not
 control* — and each anchor has a measured cost (no false positive on the genuine
@@ -166,7 +172,10 @@ a dependency.
 ## Development checks
 
 ```bash
-pytest                       # 88 tests
+pytest                       # 119 tests
 mypy depin_popw              # strict type check
 ruff check depin_popw tests  # lint
 ```
+
+Or install the pre-commit hooks (`pre-commit install`) to run ruff and
+`mypy --strict` on every commit — the same gate CI enforces.

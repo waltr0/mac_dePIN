@@ -1,11 +1,17 @@
 """depin_popw -- containment-first research artifact for a cross-category study
 of software-only proof-of-physical-work forgery in DePIN networks.
 
-Stage 1 provides the containment spine plus the first reference verifier
-(environmental sensing). This package is a research artifact: it models the
-*defender* and, in later stages, forgery modules that only ever attack these
-in-process reference verifiers or allow-listed testnets. It is not a spoofing
-tool and cannot target live networks.
+The package provides the containment spine, three reference verifiers
+(environmental sensing, wireless coverage, location/mapping), corpus-level
+statistical detectors, contained adversary models, countermeasures, genuine
+baselines, an attack-economics model, and the measurement harness that emits the
+three result tables.
+
+This is a research artifact: it models the *defender*, and every contained
+adversary model only ever attacks these in-process reference verifiers (resolved
+through the containment guard). It is not a spoofing tool and cannot target live
+networks -- there is no network client, submission path, or reward integration
+anywhere in the package.
 """
 from __future__ import annotations
 
@@ -56,6 +62,7 @@ from .harness import (
     run_battery,
     run_defense_matrix,
     run_economics,
+    tables_as_dict,
 )
 from .location import (
     GpsFix,
@@ -75,7 +82,8 @@ from .models import (
 )
 from .proofs import Attestation, DeviceRegistration, SensorReading
 from .sensing import EnvironmentalSensingVerifier, SensingConfig, magnus_dew_point
-from .verdict import CheckResult, Decision, Severity, Verdict
+from .serialization import canonical_json
+from .verdict import CheckResult, Decision, Severity, Verdict, aggregate_decision
 
 __version__ = "0.1.0"
 
@@ -120,6 +128,7 @@ __all__ = [
     "AdversaryOutcome",
     "run_battery",
     "format_table",
+    "tables_as_dict",
     "DefenseOutcome",
     "ReferenceField",
     "SyntheticReferenceField",
@@ -143,5 +152,7 @@ __all__ = [
     "Decision",
     "Severity",
     "Verdict",
+    "aggregate_decision",
+    "canonical_json",
     "__version__",
 ]
