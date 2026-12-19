@@ -8,14 +8,15 @@ stages, forgery modules that only ever attack those in-process verifiers or
 allow-listed testnets. **It is not a spoofing tool and cannot target live
 networks.** See [`SCOPE.md`](SCOPE.md) and [`ETHICS.md`](ETHICS.md).
 
-## Contribution (what the paper claims)
+## Decision and cost study
 
-The first cross-category, adversarial, **measurement-driven** taxonomy of
-software-only PoPW forgery, with a tested defense matrix and an attack-economics
-model — framed as the observation that a DePIN "physical layer" is an oracle, and
-physicality confers no security by itself. The contribution is the unified
-treatment and the measurements, not any individual forgery technique (each of
-which has adjacent prior art the paper cites).
+**[Software Forgery and the Economics of Proof of Physical Work in DePIN](research/depin/README.md)**
+
+[Submitted paper (PDF)](https://portfolio-theta-nine-0he6xfu0m8.vercel.app/papers/DePIN.pdf)
+
+[Check the tables offline](research/depin) · [Model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
+
+Five of nine synthetic claims passed the initial checks. A cross-device comparison flagged one of those five. Six scenarios included cost profiles. In a separate comparison with identical physical costs and receipts, an honest operator and an accepted false claimant both lost 38.5 model units. These scenarios illustrate the assumptions behind the model. They cannot estimate losses in a deployed network.
 
 ## Quickstart (macOS / Linux)
 
@@ -80,13 +81,7 @@ Delivered:
 | location | teleport | REJECT | – | speed_plausibility |
 | location | plausible_track | ACCEPT | – | *(passes)* |
 
-The story the paper tells: cheap forgeries fall to cheap checks; a physics-aware
-single proof passes per-proof verification (which is therefore insufficient);
-naive fleets are caught by population statistics; a fleet that models device
-diversity evades them (an honest limit of corpus detection); and the residual
-barriers — physical dispersion for coverage, hardware heterogeneity for fleets —
-are matters of **cost, not cryptography**. Physicality confers no security by
-itself.
+The reference scenarios separate verification outcomes from the costs assigned to participants. The [study tables](research/depin) document the financial assumptions and counterfactuals.
 
 ### Closing the open cells (`python -m depin_popw measure`)
 
@@ -112,35 +107,13 @@ presence). Location is the hardest — position has no internal physical
 constraint, so only external co-presence anchors it, and device attestation
 alone does not.
 
-### The number that matters: is it *profitable*? (illustrative parameters)
+### Economic comparison
 
-Forgeability is not the decision variable — profitability is. Under illustrative,
-tunable parameters (**not** any real network's figures), the incentive ratio
-(reward per node ÷ cost per node) tells the real story:
+The study uses illustrative units. Under the assigned expenses, three of six profiles had a positive balance. When every profile bore the full physical cost, none did. In the coverage case, replacing the equipment expense changed the sign of the balance without changing the verification decision.
 
-| strategy | nodes | ×cheap | net (cheap) | ×real anchor | ×key-attest | reading |
-|---|---|---|---|---|---|---|
-| naive_synthetic | 1 | 0.1 | −51 | 0.00 | 0.00 | caught per-proof → loss |
-| physics_aware | 1 | 39 | +211 | **0.85** | **1.73** | profitable cheap; real anchor defeats it; key-attest insufficient |
-| cloned_fleet | 10 | 20 | −181 | 0.13 | 0.28 | earns ~14 d then caught → loss after slashing |
-| diverse_fleet | 10 | 39 | +2105 | **0.85** | **1.73** | evades all data-layer defence; only real-cost anchor defeats it |
-| sybil_dispersed | 4 | **0.85** | −154 | 0.85 | 1.73 | **self-defeating with no check** — dispersion cost > reward |
-| plausible_track | 1 | 39 | +211 | 0.85 | 1.73 | real presence defeats it; attestation can't prove position |
+Compare the [scenario accounts](research/depin/accounting.csv) with the [participation comparison](research/depin/participation.csv). In the latter, both participants had the same receipts and costs. The balance for each was −38.5 units over 90 days when the entire setup cost fell in one period. Spreading setup over two periods raised both balances to 86.5 units per period.
 
-Three findings the numbers make concrete:
-
-1. **Security reduces to economics.** The residual barrier in every open cell is
-   the cost of the real physical thing the proof represents. When reward per node
-   is below that cost (×real anchor < 1), forgery is self-defeating; above it, no
-   check protects the network.
-2. **Key attestation is insufficient for data/position forgery** (×key-attest >
-   1 everywhere): an attested key does not stop the device's owner from signing
-   fabricated data or a spoofed position. Only sealing the *measurement* to real
-   cost does.
-3. **Coverage can be self-defending** (`sybil_dispersed`, ×cheap 0.85): real
-   dispersion cost alone can exceed reward with no cryptographic check — cost,
-   not cryptography — while detection's economic value elsewhere is that it
-   enables slashing (`cloned_fleet` turns net-negative only via the penalty).
+These calculations illustrate how the cost assumptions affect both sides of the comparison. The examples do not establish that a deployed incentive scheme deters abuse.
 
 ## Source grounding (fidelity)
 
@@ -158,16 +131,9 @@ Three findings the numbers make concrete:
 2. Wireless coverage — **done**
 3. Location / mapping — **done**
 
-## Roadmap
+## Scope of the submitted study
 
-The software artifact is complete: verifier trio, corpus detectors, contained
-adversary models, the measurement harness, the countermeasure matrix, the attack
-economics, and an adversarial QA pass. What remains is authorship, not code:
-assembling the three tables into the IEEE draft, the pre-submission literature
-re-run, responsible disclosure to the networks whose public specs informed the
-reference verifiers, and the DKTE ethics review. The macOS/Apple-Silicon VM
-fan-out for the Sybil (Class C) study is a documented reference environment, not
-a dependency.
+The study uses synthetic records and offline reference models. The original development roadmap also listed a literature update, responsible disclosure and a DKTE ethics review. No completion of those steps or institutional approval is implied here. See [ETHICS.md](ETHICS.md) and [SCOPE.md](SCOPE.md) for the project boundaries.
 
 ## Development checks
 

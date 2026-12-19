@@ -1,0 +1,9 @@
+case,control,detected,genuine_flag
+S2,external_reference,1,0
+S2,attestation,1,0
+S4,fleet_reference,1,0
+S4,attestation,1,0
+C3,independent_witness_attestation,1,0
+C3,attestation,1,0
+L2,copresence_witnessing,1,0
+L2,attestation,1,0

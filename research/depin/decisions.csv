@@ -1,0 +1,10 @@
+case,category,initial,collection
+S1,sensing,REJECT,NA
+S2,sensing,ACCEPT,NA
+S3,sensing,ACCEPT,FLAG
+S4,sensing,ACCEPT,CLEAR
+C1,coverage,REJECT,NA
+C2,coverage,FLAG,NA
+C3,coverage,ACCEPT,NA
+L1,location,REJECT,NA
+L2,location,ACCEPT,NA
