@@ -1,0 +1,220 @@
+{
+  "12": {
+    "by_condition": {
+      "constantPositionOffset": {
+        "clear": 1089,
+        "false_alarm": 4,
+        "hit": 0,
+        "miss": 278
+      },
+      "positionMirroring": {
+        "clear": 1098,
+        "false_alarm": 3,
+        "hit": 4,
+        "miss": 266
+      },
+      "randomPositionOffset": {
+        "clear": 1099,
+        "false_alarm": 3,
+        "hit": 269,
+        "miss": 0
+      }
+    },
+    "by_road": {
+      "highway": {
+        "clear": 917,
+        "false_alarm": 0,
+        "hit": 75,
+        "miss": 157
+      },
+      "urban": {
+        "clear": 2369,
+        "false_alarm": 10,
+        "hit": 198,
+        "miss": 387
+      }
+    },
+    "clusters": 1371,
+    "different": 0,
+    "matrix": {
+      "clear": 3286,
+      "false_alarm": 10,
+      "hit": 273,
+      "miss": 544
+    },
+    "mixed": 0,
+    "rows": 4113
+  },
+  "3": {
+    "by_condition": {
+      "constantPositionOffset": {
+        "clear": 1188,
+        "false_alarm": 2,
+        "hit": 0,
+        "miss": 298
+      },
+      "positionMirroring": {
+        "clear": 1192,
+        "false_alarm": 2,
+        "hit": 2,
+        "miss": 292
+      },
+      "randomPositionOffset": {
+        "clear": 1191,
+        "false_alarm": 1,
+        "hit": 289,
+        "miss": 7
+      }
+    },
+    "by_road": {
+      "highway": {
+        "clear": 1143,
+        "false_alarm": 0,
+        "hit": 95,
+        "miss": 190
+      },
+      "urban": {
+        "clear": 2428,
+        "false_alarm": 5,
+        "hit": 196,
+        "miss": 407
+      }
+    },
+    "clusters": 1488,
+    "different": 0,
+    "matrix": {
+      "clear": 3571,
+      "false_alarm": 5,
+      "hit": 291,
+      "miss": 597
+    },
+    "mixed": 0,
+    "rows": 4464
+  },
+  "6": {
+    "by_condition": {
+      "constantPositionOffset": {
+        "clear": 1175,
+        "false_alarm": 3,
+        "hit": 0,
+        "miss": 298
+      },
+      "positionMirroring": {
+        "clear": 1181,
+        "false_alarm": 2,
+        "hit": 4,
+        "miss": 289
+      },
+      "randomPositionOffset": {
+        "clear": 1181,
+        "false_alarm": 2,
+        "hit": 292,
+        "miss": 1
+      }
+    },
+    "by_road": {
+      "highway": {
+        "clear": 1136,
+        "false_alarm": 0,
+        "hit": 95,
+        "miss": 188
+      },
+      "urban": {
+        "clear": 2401,
+        "false_alarm": 7,
+        "hit": 201,
+        "miss": 400
+      }
+    },
+    "clusters": 1476,
+    "different": 0,
+    "intervals_percent": {
+      "false_alarm": [
+        0.0,
+        0.453
+      ],
+      "sensitivity": [
+        30.607,
+        36.364
+      ]
+    },
+    "labelled_share_of_passes_percent": 14.255,
+    "matrix": {
+      "clear": 3537,
+      "false_alarm": 7,
+      "hit": 296,
+      "miss": 588
+    },
+    "mixed": 0,
+    "one_per_sender": {
+      "clear": 1185,
+      "false_alarm": 2,
+      "hit": 92,
+      "miss": 197
+    },
+    "pooled_passes": 4125,
+    "rows": 4428
+  },
+  "location": {
+    "different": 0,
+    "far10": 145,
+    "far10_pass": 132,
+    "far50": 28,
+    "far50_pass": 21,
+    "matched": 30625,
+    "pass": 5088,
+    "precision": 30625,
+    "reference": 30625,
+    "reference_pass": 5101,
+    "windows": 5101
+  },
+  "packets": {
+    "max": 3,
+    "total": 1210
+  },
+  "positive_accounts": {
+    "assigned": 3,
+    "key_floor": 3,
+    "key_replacement": 4,
+    "physical": 0
+  },
+  "sensing": {
+    "2024": {
+      "aligned": 8030,
+      "aligned_physical": 8030,
+      "base_pass": 8613,
+      "corrected_diff": 0,
+      "day_pass": 5041,
+      "different": 0,
+      "eligible": 8613,
+      "legacy_diff": 0,
+      "paired": 8783,
+      "physical": 8783,
+      "same_pass": 7860,
+      "week_pass": 3362
+    },
+    "2025": {
+      "aligned": 7528,
+      "aligned_physical": 7528,
+      "base_pass": 8122,
+      "corrected_diff": 0,
+      "day_pass": 4698,
+      "different": 0,
+      "eligible": 8122,
+      "legacy_diff": 1,
+      "paired": 8526,
+      "physical": 8526,
+      "same_pass": 7143,
+      "week_pass": 3276
+    }
+  },
+  "wireless": {
+    "all": 2388,
+    "both": 2438,
+    "different": 0,
+    "distance": 2503,
+    "links": 2647,
+    "power": 2595,
+    "snr": 2582
+  }
+}

@@ -30,6 +30,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Protocol
 
 from .coverage import WitnessReport
@@ -89,6 +90,15 @@ class CoPresenceWitness:
     attested: bool
 
 
+def _deviation(r: SensorReading, field: ReferenceField) -> Decimal:
+    """Compare decimal observations without a binary rounding error at a tie."""
+    actual = r.temperature_c
+    reference = field.temperature_c(r.lat, r.lon, r.timestamp)
+    if not math.isfinite(actual) or not math.isfinite(reference):
+        return Decimal("Infinity")
+    return abs(Decimal(str(actual)) - Decimal(str(reference)))
+
+
 def external_reference_sensing(
     reg: DeviceRegistration,
     readings: Sequence[SensorReading],
@@ -99,11 +109,9 @@ def external_reference_sensing(
     """Catch a reading that disagrees with the ground-truth field."""
     if not readings:
         return DefenseOutcome("external_reference", True, "no readings to corroborate")
-    devs = [
-        abs(r.temperature_c - field.temperature_c(r.lat, r.lon, r.timestamp)) for r in readings
-    ]
-    mean_dev = sum(devs) / len(devs)
-    catches = mean_dev > tolerance_c
+    devs = [_deviation(r, field) for r in readings]
+    mean_dev = sum(devs, Decimal(0)) / len(devs)
+    catches = mean_dev > Decimal(str(tolerance_c))
     return DefenseOutcome(
         "external_reference",
         catches,
@@ -118,14 +126,11 @@ def fleet_reference_sensing(
     tolerance_c: float = 3.0,
 ) -> DefenseOutcome:
     """Catch a fleet whose aggregate signal disagrees with the ground-truth field."""
-    devs: list[float] = []
-    for _, readings in fleet:
-        for r in readings:
-            devs.append(abs(r.temperature_c - field.temperature_c(r.lat, r.lon, r.timestamp)))
+    devs = [_deviation(r, field) for _, readings in fleet for r in readings]
     if not devs:
         return DefenseOutcome("fleet_reference", True, "no readings to corroborate")
-    mean_dev = sum(devs) / len(devs)
-    catches = mean_dev > tolerance_c
+    mean_dev = sum(devs, Decimal(0)) / len(devs)
+    catches = mean_dev > Decimal(str(tolerance_c))
     return DefenseOutcome(
         "fleet_reference",
         catches,

@@ -8,15 +8,19 @@ stages, forgery modules that only ever attack those in-process verifiers or
 allow-listed testnets. **It is not a spoofing tool and cannot target live
 networks.** See [`SCOPE.md`](SCOPE.md) and [`ETHICS.md`](ETHICS.md).
 
-## Decision and cost study
+## Research paper
 
-**[Software Forgery and the Economics of Proof of Physical Work in DePIN](research/depin/README.md)**
+**[Software Forgery and the Economics of Proof of Physical Work in DePIN](research/validation/paper.pdf)**
 
-[Submitted paper (PDF)](https://portfolio-theta-nine-0he6xfu0m8.vercel.app/papers/DePIN.pdf)
+[Revised working paper](research/validation/paper.pdf) · [External benchmarks and audit](research/validation) · [Original scenario accounts](research/depin) · [Original model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
 
-[Check the tables offline](research/depin) · [Model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
+**Can software claims pass, and can the claimant make a profit?** Four of nine signed synthetic cases passed the applicable checks. Three of six accounts were profitable under the assigned costs. No account was profitable under a common physical deployment charge. These are model balances.
 
-Five of nine synthetic claims passed the initial checks. A cross-device comparison flagged one of those five. Six scenarios included cost profiles. In a separate comparison with identical physical costs and receipts, an honest operator and an accepted false claimant both lost 38.5 model units. These scenarios illustrate the assumptions behind the model. They cannot estimate losses in a deployed network.
+**How reliable are the checks?** On external VeReMi NextGen test data, the motion checks challenged 296 of 884 labelled windows and 7 of 3,544 negative windows. The 4,428 windows represent 1,476 simulated senders under three conditions. Separate calculations reproduced every motion decision. A passing motion check gives limited evidence of actual presence.
+
+The field checks cover 5,101 vehicle windows, 2,647 radio links and 17,309 paired station hours. The comparison identified one temperature rounding error, now fixed. Only the vehicle simulation has external misconduct labels. The field data test physical checks and measurement agreement. They cannot establish full protocol accuracy, witness independence or realised returns.
+
+To audit the archived results without downloads or optional packages, run `python research/validation/report.py --verify` and `python research/depin/verify_counts.py`.
 
 ## Quickstart (macOS / Linux)
 
@@ -31,7 +35,7 @@ pip install -e ".[dev]"
 python -m depin_popw selftest        # per-proof + corpus self-test
 python -m depin_popw measure         # the three measurement tables
 python -m depin_popw measure --json  # ...the same tables as machine-readable JSON
-pytest                               # the full test suite (119 tests)
+pytest                               # core and archive tests
 ```
 
 Or, once installed, the console scripts `depin-popw` (unified),
@@ -55,15 +59,12 @@ Delivered:
   (`detectors.py`), **contained adversary models** (`models.py`),
   **countermeasures** (`defenses.py`), and **genuine baselines**
   (`baselines.py`) — as in Stage 5.
-- **Attack-economics model** (`economics.py`) — for each measured strategy,
-  reward-before-detection vs cost-to-produce-and-sustain, and how the incentive
-  ratio moves once a defence forces the forger to pay for a real anchor. All
-  parameters are illustrative and tunable — **not** any real network's figures.
+- **Economic model** (`economics.py`) with illustrative reward, expense and penalty assumptions. The cost comparisons hold eligibility fixed.
 - **Measurement harness** (`harness.py`) — now emits three tables: forgeability,
   the countermeasure matrix, and the economics.
 - **Adversarial robustness** — verifiers and detectors reject or abstain (never
   crash) on hostile input; six defects found and fixed with regression tests.
-- **Determinism** throughout; **119 tests**; `mypy --strict` and `ruff` clean;
+- **Determinism** throughout; **core and archive tests**; `mypy --strict` and `ruff` clean;
   verified installable from a clean checkout on macOS / Linux; CI on Python
   3.10–3.13.
 
@@ -83,13 +84,11 @@ Delivered:
 
 The reference scenarios separate verification outcomes from the costs assigned to participants. The [study tables](research/depin) document the financial assumptions and counterfactuals.
 
-### Closing the open cells (`python -m depin_popw measure`)
+### Additional controls on paired synthetic examples
 
-Each cell left open above is closed by adding an *anchor the forger does not
-control* — and each anchor has a measured cost (no false positive on the genuine
-baseline, but a real cost on honest deployments in general):
+Each control challenged the corresponding false case and admitted its genuine example. Four cases appear twice. The final column lists possible limitations to investigate in field studies.
 
-| open cell | defence | catches | genuine FP | cost |
+| case | control | challenged | genuine flagged | potential limitation |
 |---|---|---|---|---|
 | sensing/physics_aware | external_reference | yes | no | false-flags genuine microclimates |
 | sensing/physics_aware | attestation | yes | no | excludes permissionless software-only devices |
@@ -100,12 +99,7 @@ baseline, but a real cost on honest deployments in general):
 | location/plausible_track | copresence_witnessing | yes | no | needs witnessing infrastructure |
 | location/plausible_track | attestation | yes | no | cannot prove an attested unit's *position* |
 
-The defences confirm the thesis from the other side: every effective one adds
-external anchoring at a real cost, and each is itself evadable by a forger who
-pays that cost (obtains the real field, attested hardware, or physical
-presence). Location is the hardest — position has no internal physical
-constraint, so only external co-presence anchors it, and device attestation
-alone does not.
+A credential can establish a property of a device. Ownership, service delivery and the cost of obtaining the credential require separate evidence. The external evaluation identifies which checks the archived data can support.
 
 ### Economic comparison
 
@@ -131,14 +125,14 @@ These calculations illustrate how the cost assumptions affect both sides of the 
 2. Wireless coverage — **done**
 3. Location / mapping — **done**
 
-## Scope of the submitted study
+## Scope
 
-The study uses synthetic records and offline reference models. The original development roadmap also listed a literature update, responsible disclosure and a DKTE ethics review. No completion of those steps or institutional approval is implied here. See [ETHICS.md](ETHICS.md) and [SCOPE.md](SCOPE.md) for the project boundaries.
+The revised study uses signed synthetic scenarios, a separately labelled simulation and public field archives. All evaluation is offline. The original development roadmap also listed a literature update, responsible disclosure and a DKTE ethics review. No completion of those steps or institutional approval is implied here. See [ETHICS.md](ETHICS.md) and [SCOPE.md](SCOPE.md) for the project boundaries.
 
 ## Development checks
 
 ```bash
-pytest                       # 119 tests
+pytest                       # core and archive tests
 mypy depin_popw              # strict type check
 ruff check depin_popw tests  # lint
 ```

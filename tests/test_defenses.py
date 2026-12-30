@@ -7,6 +7,8 @@ genuine baseline. The baselines are also checked against the base verifiers so
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from depin_popw import baselines, models
 from depin_popw.coverage import ProofOfCoverageVerifier
 from depin_popw.defenses import (
@@ -37,6 +39,24 @@ def test_external_reference_catches_forger_passes_genuine() -> None:
     g_reg, g_batch = baselines.genuine_sensing()
     assert external_reference_sensing(a_reg, a_batch, _FIELD).catches is True
     assert external_reference_sensing(g_reg, g_batch, _FIELD).catches is False
+
+
+def test_station_decimal_boundary() -> None:
+    # Six paired temperatures from MPI-BGC Jena on 2025-10-18 (CC BY 4.0).
+    roof = [10.01, 9.76, 9.69, 9.47, 9.29, 9.28]
+    river = [13.14, 12.71, 12.80, 12.68, 12.18, 11.99]
+
+    class Station:
+        def temperature_c(self, lat: float, lon: float, t: float) -> float:
+            return river[int(t)]
+
+    reg, samples = baselines.genuine_sensing()
+    block = [replace(samples[0], temperature_c=v, timestamp=float(i)) for i, v in enumerate(roof)]
+    cases = [(10.02, False), (10.01, False), (10.00, True), (float("nan"), True)]
+    for temperature, expected in cases:
+        block[0] = replace(block[0], temperature_c=temperature)
+        assert external_reference_sensing(reg, block, Station()).catches is expected
+        assert fleet_reference_sensing([(reg, block)], Station()).catches is expected
 
 
 def test_fleet_reference_catches_forger_passes_genuine() -> None:

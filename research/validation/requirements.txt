@@ -1,0 +1,2 @@
+geographiclib==2.1
+psychrolib==2.5.0
