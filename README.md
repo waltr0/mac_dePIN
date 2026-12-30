@@ -10,9 +10,9 @@ networks.** See [`SCOPE.md`](SCOPE.md) and [`ETHICS.md`](ETHICS.md).
 
 ## Research paper
 
-**[Software Forgery and the Economics of Proof of Physical Work in DePIN](research/validation/paper.pdf)**
+**Software forgery and the economics of proof of physical work in DePIN**
 
-[Revised working paper](research/validation/paper.pdf) · [External benchmarks and audit](research/validation) · [Original scenario accounts](research/depin) · [Original model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
+[Latest paired comparison](research/paired) · [Earlier working paper (PDF)](research/validation/paper.pdf) · [External benchmarks and audit](research/validation) · [Original scenario accounts](research/depin) · [Original model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
 
 **Can software claims pass, and can the claimant make a profit?** Four of nine signed synthetic cases passed the applicable checks. Three of six accounts were profitable under the assigned costs. No account was profitable under a common physical deployment charge. These are model balances.
 
@@ -20,7 +20,15 @@ networks.** See [`SCOPE.md`](SCOPE.md) and [`ETHICS.md`](ETHICS.md).
 
 The field checks cover 5,101 vehicle windows, 2,647 radio links and 17,309 paired station hours. The comparison identified one temperature rounding error, now fixed. Only the vehicle simulation has external misconduct labels. The field data test physical checks and measurement agreement. They cannot establish full protocol accuracy, witness independence or realised returns.
 
-To audit the archived results without downloads or optional packages, run `python research/validation/report.py --verify` and `python research/depin/verify_counts.py`.
+**Do additional checks help?** Adding acceleration to speed caught one more positive and raised four more false alarms. A comparison rule from prior work, adapted to whole windows, challenged the same number of positives as the joint rule at its middle setting. The rules disagreed on 18 windows. On the same 1,371 sender groups, extending observation from six to twelve fixes added two detections and three false alarms. [See the paired counts, uncertainty intervals and reconstruction steps](research/paired).
+
+To audit the archives offline with the Python standard library, run the following commands from the repository root.
+
+~~~sh
+python research/paired/check.py
+python research/validation/report.py --verify
+python research/depin/verify_counts.py
+~~~
 
 ## Quickstart (macOS / Linux)
 

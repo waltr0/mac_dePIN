@@ -1,0 +1,308 @@
+{
+  "primary6": {
+    "positive": 884,
+    "negative": 3544,
+    "start_changed": 0,
+    "hits_and_alarms": {
+      "speed": [
+        295,
+        3
+      ],
+      "acceleration": [
+        292,
+        7
+      ],
+      "joint": [
+        296,
+        7
+      ],
+      "ssc_2.5": [
+        373,
+        106
+      ],
+      "ssc_5": [
+        317,
+        40
+      ],
+      "ssc_7.5": [
+        301,
+        27
+      ],
+      "ssc_10": [
+        296,
+        19
+      ],
+      "ssc_15": [
+        294,
+        7
+      ],
+      "ssc_20": [
+        293,
+        7
+      ],
+      "ssc_25": [
+        293,
+        5
+      ]
+    }
+  },
+  "nested3": {
+    "positive": 817,
+    "negative": 3296,
+    "start_changed": 339,
+    "hits_and_alarms": {
+      "speed": [
+        255,
+        3
+      ],
+      "acceleration": [
+        222,
+        5
+      ],
+      "joint": [
+        264,
+        5
+      ],
+      "ssc_2.5": [
+        314,
+        45
+      ],
+      "ssc_5": [
+        280,
+        13
+      ],
+      "ssc_7.5": [
+        271,
+        10
+      ],
+      "ssc_10": [
+        269,
+        8
+      ],
+      "ssc_15": [
+        267,
+        5
+      ],
+      "ssc_20": [
+        264,
+        5
+      ],
+      "ssc_25": [
+        262,
+        5
+      ]
+    }
+  },
+  "nested6": {
+    "positive": 817,
+    "negative": 3296,
+    "start_changed": 267,
+    "hits_and_alarms": {
+      "speed": [
+        270,
+        3
+      ],
+      "acceleration": [
+        268,
+        7
+      ],
+      "joint": [
+        271,
+        7
+      ],
+      "ssc_2.5": [
+        342,
+        80
+      ],
+      "ssc_5": [
+        290,
+        29
+      ],
+      "ssc_7.5": [
+        276,
+        18
+      ],
+      "ssc_10": [
+        272,
+        10
+      ],
+      "ssc_15": [
+        270,
+        7
+      ],
+      "ssc_20": [
+        269,
+        7
+      ],
+      "ssc_25": [
+        269,
+        5
+      ]
+    }
+  },
+  "nested12": {
+    "positive": 817,
+    "negative": 3296,
+    "start_changed": 0,
+    "hits_and_alarms": {
+      "speed": [
+        272,
+        6
+      ],
+      "acceleration": [
+        270,
+        10
+      ],
+      "joint": [
+        273,
+        10
+      ],
+      "ssc_2.5": [
+        389,
+        103
+      ],
+      "ssc_5": [
+        318,
+        43
+      ],
+      "ssc_7.5": [
+        288,
+        34
+      ],
+      "ssc_10": [
+        277,
+        23
+      ],
+      "ssc_15": [
+        270,
+        10
+      ],
+      "ssc_20": [
+        269,
+        10
+      ],
+      "ssc_25": [
+        269,
+        8
+      ]
+    }
+  },
+  "joint_minus_speed": {
+    "different_windows": 5,
+    "different_senders": 3,
+    "left_only_challenges": [
+      1,
+      4
+    ],
+    "right_only_challenges": [
+      0,
+      0
+    ],
+    "intervals_pp": [
+      [
+        0.0,
+        0.3525
+      ],
+      [
+        0.0,
+        0.2838
+      ]
+    ]
+  },
+  "ssc10_minus_joint": {
+    "different_windows": 18,
+    "different_senders": 10,
+    "left_only_challenges": [
+      3,
+      12
+    ],
+    "right_only_challenges": [
+      3,
+      0
+    ],
+    "intervals_pp": [
+      [
+        -0.5643,
+        0.5593
+      ],
+      [
+        0.084,
+        0.6809
+      ]
+    ]
+  },
+  "road": {
+    "urban": {
+      "speed": [
+        200,
+        3
+      ],
+      "joint": [
+        201,
+        7
+      ],
+      "ssc_10": [
+        202,
+        10
+      ]
+    },
+    "highway": {
+      "speed": [
+        95,
+        0
+      ],
+      "joint": [
+        95,
+        0
+      ],
+      "ssc_10": [
+        94,
+        9
+      ]
+    }
+  },
+  "by_condition": {
+    "constantPositionOffset": {
+      "speed": [
+        0,
+        1
+      ],
+      "joint": [
+        0,
+        3
+      ],
+      "ssc_10": [
+        0,
+        7
+      ]
+    },
+    "positionMirroring": {
+      "speed": [
+        3,
+        1
+      ],
+      "joint": [
+        4,
+        2
+      ],
+      "ssc_10": [
+        3,
+        6
+      ]
+    },
+    "randomPositionOffset": {
+      "speed": [
+        292,
+        1
+      ],
+      "joint": [
+        292,
+        2
+      ],
+      "ssc_10": [
+        293,
+        6
+      ]
+    }
+  }
+}
