@@ -12,7 +12,7 @@ networks.** See [`SCOPE.md`](SCOPE.md) and [`ETHICS.md`](ETHICS.md).
 
 **Software forgery and the economics of proof of physical work in DePIN**
 
-[Latest paired comparison](research/paired) · [Earlier working paper (PDF)](research/validation/paper.pdf) · [External benchmarks and audit](research/validation) · [Original scenario accounts](research/depin) · [Original model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
+[Two traffic settings](research/transfer) · [Paired comparison](research/paired) · [Earlier working paper (PDF)](research/validation/paper.pdf) · [External benchmarks and audit](research/validation) · [Original scenario accounts](research/depin) · [Original model revision](https://github.com/waltr0/mac_dePIN/tree/13c8a48fd4da5598f0613d73fe750e4af7430471)
 
 **Can software claims pass, and can the claimant make a profit?** Four of nine signed synthetic cases passed the applicable checks. Three of six accounts were profitable under the assigned costs. No account was profitable under a common physical deployment charge. These are model balances.
 
@@ -22,9 +22,12 @@ The field checks cover 5,101 vehicle windows, 2,647 radio links and 17,309 paire
 
 **Do additional checks help?** Adding acceleration to speed caught one more positive and raised four more false alarms. A comparison rule from prior work, adapted to whole windows, challenged the same number of positives as the joint rule at its middle setting. The rules disagreed on 18 windows. On the same 1,371 sender groups, extending observation from six to twelve fixes added two detections and three false alarms. [See the paired counts, uncertainty intervals and reconstruction steps](research/paired).
 
+**Do the results transfer?** We repeated all ten motion checks on 3,246 windows from 1,082 simulated sender groups at 07:00. The joint rule challenged 216 of 640 marked windows and 12 of 2,606 unmarked windows. The earlier and later runs differ in duration and traffic. [Compare the settings, paired decisions and error costs](research/transfer).
+
 To audit the archives offline with the Python standard library, run the following commands from the repository root.
 
 ~~~sh
+python research/transfer/audit.py
 python research/paired/check.py
 python research/validation/report.py --verify
 python research/depin/verify_counts.py

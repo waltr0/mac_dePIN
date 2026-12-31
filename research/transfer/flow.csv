@@ -1,0 +1,7 @@
+road,condition,copies,transmissions,senders,eligible,common,mixed
+highway,constantPositionOffset,3011370,43391,503,493,493,0
+highway,positionMirroring,3011370,43391,503,493,493,0
+highway,randomPositionOffset,3011370,43391,503,493,493,0
+urban,constantPositionOffset,4653931,86813,601,589,589,0
+urban,positionMirroring,4653931,86813,601,589,589,0
+urban,randomPositionOffset,4653931,86813,601,589,589,0
